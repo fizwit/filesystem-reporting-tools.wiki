@@ -77,7 +77,7 @@ What do you think?
 
 Our methodologies:
 
-In the DB I've kept things simple by using the TEXT data type everywhere. Also, I define times as DOUBLE PRECISION and convert to timestamps in the queries.
+In the DB I've kept things simple by using the TEXT data type everywhere. Also, I define times as DOUBLE PRECISION and convert to timestamps in the queries. I see now that is stupid as pwalk is outputting long ints for times. Gotta change that!
 
 I am also adding two columns: owner and fs_id. Our namespace crosses two servers, so I have to deal with duplicate inodes. Each entry is keyed by fs_id (server+export) and inode. We have folder owners that have very little to do with UID/GID. I supply these values at the beginning of each crawl.
 
