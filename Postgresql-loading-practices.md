@@ -74,3 +74,34 @@ EXECUTE PROCEDURE pwalk_after_iu_function();
 ```
 
 What do you think?
+
+Our methodologies:
+
+In the DB I've kept things simple by using the TEXT data type everywhere. Also, I define times as DOUBLE PRECISION and convert to timestamps in the queries.
+
+I am also adding two columns: owner and fs_id. Our namespace crosses two servers, so I have to deal with duplicate inodes. Each entry is keyed by fs_id (server+export) and inode. We have folder owners that have very little to do with UID/GID. I supply these values at the beginning of each crawl.
+
+We are using our slurm cluster to crawl. Each "top level" folder is run as a separate job, and then pwalk parallelized from there. Probably less efficient for very small/empty folders.
+
+For the commands... I am using [csvquote](https://github.com/dbro/csvquote) and other tools like this:
+
+```
+csvquote pwalk_output.csv |
+uconv -s -i |
+sort -t, -k 4,4 -u |
+awk -F, -v fs_id="$fs_id" -v owner="$owner" '{print fs_id","owner","$0}' |
+csvquote -u |
+psql $db_conn_str -c "COPY pwalk_tbl(fs_id,owner,${PWALK_COLS}) FROM STDIN WITH csv ESCAPE '\'"
+```
+
+I am using csvquote to allow awk to handle the columns, and uconv to remove invalid character bytes. I need to do the sort by filename as the uconv removal has resulted in identically named files, which I want to use as unique key (yes, we just lose the second file). We have 
+
+I am not doing any triggers as we are trying to streamline the import as much as possible. We are currently crawling about a petabyte in just over 500 million files each night. Takes 4-8 hours depending.
+
+I believe the binary import will work faster, and should just pass invalid character bytes through, eliminating the need for all of the above. As it is, the psql COPY command seems to choke on the invalid bytes.
+
+Next steps for us include:
+* folder hinting - I have a long tail of about 8 folders that take more than 50% of the time, and many small or empty folders that could be run in the same job
+* partition the table - by owner probably with COPYs going to partitions, not the parent table
+* postgreSQL binary format - for speed and to eliminate the csvquote/sort/awk/csvquote pipeline above
+* tree - recursive queries on inode=parent_inode work, but are slow - also want to store foldernames once only (basename and dirname may be what pwalk should output?)
