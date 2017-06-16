@@ -4,7 +4,7 @@ Here is what I'm doing.
 
 For starters, I found that I had to postprocess pwalk output before I could
 
-`    copy pwalk (${FINFO_FIELDS}) from stdin csv header escape \'\\\'
+`    copy pwalk (${PWALK_COLUMN_NAMES}) from stdin csv header escape \'\\\'
 `
 
 More specifically, with this bash function/perl one-liner:
