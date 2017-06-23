@@ -1,4 +1,4 @@
-* Malcolm Cook Approach
+# Malcolm Cook Approach
 
 Feed back welcomed on approach to loading Postgresql database with pwalk output.   Here is what I'm doing.
 
