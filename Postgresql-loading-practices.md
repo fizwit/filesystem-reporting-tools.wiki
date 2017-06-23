@@ -1,6 +1,6 @@
-Feed back welcomed on approach to loading Postgresql database with pwalk output.  
+* Malcolm Cook Approach
 
-Here is what I'm doing.
+Feed back welcomed on approach to loading Postgresql database with pwalk output.   Here is what I'm doing.
 
 For starters, I found that I had to postprocess pwalk output before I could
 
@@ -74,6 +74,8 @@ EXECUTE PROCEDURE pwalk_after_iu_function();
 ```
 
 What do you think?
+
+# Ben McGough approach
 
 Our methodologies:
 
