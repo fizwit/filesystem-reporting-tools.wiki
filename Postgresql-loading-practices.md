@@ -87,7 +87,7 @@ Recently I've been experimenting with
 alter table pwalk drop if exists filename_ltree;
 alter table pwalk add filename_ltree ltree;
 update pwalk
-set filename_ltree= text2ltree(regexp_replace(TRIM(BOTH '.' FROM regexp_replace(REPLACE(filename,'/','.'),'[^[:alnum:]_.]','','g')),'(\.){2,}','.','g'))  ; 
+set filename_ltree= filename_ltree=text2ltree(regexp_replace(TRIM(BOTH '.' FROM regexp_replace(REPLACE(REPLACE(filename,'.','_'),'/','.'),'[^[:alnum:]_.]','','g')),'(\.){2,}','.','g'))  ;
 CREATE INDEX IF NOT EXISTS pwalk_idx_gist_filename_ltree ON pwalk USING gist (filename_ltree);
 ```
 
