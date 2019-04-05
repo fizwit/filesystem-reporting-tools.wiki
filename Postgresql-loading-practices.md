@@ -104,14 +104,15 @@ I'm also exploring loading a jsonb column with projects/science related metadata
 I've also been looking at recursive queries after indexing inode and parent-inode, but don't (yet) have a good use case for them.
 
 # Ben McGough approach
+Our code is all bash, and messy, and [here](https://github.com/FredHutch/slurm-pwalk).
 
 Our methodologies:
 
 In the DB I've kept things simple by using the TEXT data type everywhere. Also, I define times as DOUBLE PRECISION and convert to timestamps in the queries. I see now that is stupid as pwalk is outputting long ints for times. Gotta change that!
 
-I am also adding two columns: owner and fs_id. Our namespace crosses two servers, so I have to deal with duplicate inodes. Each entry is keyed by fs_id (server+export) and inode. We have folder owners that have very little to do with UID/GID. I supply these values at the beginning of each crawl.
+I am also adding two columns: owner and fs_id. Our namespace crosses two file systems, so we have to deal with duplicate inodes. Each entry is keyed by fs_id (server+export) and inode. We have folder owners that have very little to do with UID/GID. I supply these values at the beginning of each crawl.
 
-We are using our slurm cluster to crawl. Each "top level" folder is run as a separate job, and then pwalk parallelized from there. Probably less efficient for very small/empty folders.
+We are using our slurm cluster to crawl. Each "top level" folder is run as a separate job, and then pwalk parallelizes from there. Probably less efficient for very small/empty folders.
 
 For the commands... I am using [csvquote](https://github.com/dbro/csvquote) and other tools like this:
 
@@ -124,7 +125,7 @@ csvquote -u |
 psql $db_conn_str -c "COPY pwalk_tbl(fs_id,owner,${PWALK_COLS}) FROM STDIN WITH csv ESCAPE '\'"
 ```
 
-I am using csvquote to allow awk to handle the columns, and uconv to remove invalid character bytes. I need to do the sort by filename as the uconv removal has resulted in identically named files, which I want to use as unique key (yes, we just lose the second file). We have 
+I am using csvquote to allow awk to handle the columns, and uconv to remove invalid character bytes. I need to do the sort by filename as the uconv removal has resulted in identically named files, and I want to use filename as a primary key (yes, we just lose the second file).
 
 I am not doing any triggers as we are trying to streamline the import as much as possible. We are currently crawling about a petabyte in just over 500 million files each night. Takes 4-8 hours depending.
 
