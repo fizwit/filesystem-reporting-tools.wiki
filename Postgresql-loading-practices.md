@@ -75,6 +75,34 @@ EXECUTE PROCEDURE pwalk_after_iu_function();
 
 What do you think?
 
+## 2019/04/04 amendment:
+
+Recently I've been experimenting with
+
+### ltree encoding of filename
+
+ loading an ltree column with parsed filename.    The filename has to be sanitized first since ltree  Index is pretty big, but it sure provides for some fast and expressive queries.
+
+``` SQL
+alter table pwalk drop if exists filename_ltree;
+alter table pwalk add filename_ltree ltree;
+update pwalk
+set filename_ltree= text2ltree(regexp_replace(TRIM(BOTH '.' FROM regexp_replace(REPLACE(filename,'/','.'),'[^[:alnum:]_.]','','g')),'(\.){2,}','.','g'))  ;
+CREATE INDEX IF NOT EXISTS pwalk_idx_gist_filename_ltree ON pwalk USING gist (filename_ltree);
+```
+
+### jsonb storage of metadata
+
+I'm also exploring loading a jsonb column with projects/science related metadata extracted from 
+
+ 1. YAML - where filename is `project.yml` (a convention some of our researchers use) 
+ 1. regular expression parsing of pathnames - (according to a few different conventions used by various cores)
+ 1. (coming soon) (selected) YAML front-matter from markdown files (.md and .Rmd)
+
+### recursive queries
+
+I've also been looking at recursive queries after indexing inode and parent-inode, but don't (yet) have a good use case for them.
+
 # Ben McGough approach
 
 Our methodologies:
