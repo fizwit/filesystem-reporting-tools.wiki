@@ -81,13 +81,13 @@ Recently I've been experimenting with
 
 ### ltree encoding of filename
 
- loading an ltree column with parsed filename.    The filename has to be sanitized first since ltree  Index is pretty big, but it sure provides for some fast and expressive queries.
+ loading an ltree column with parsed filename.    The filename has to be sanitized first.  And the ltree index is pretty big, but it sure provides for some fast and expressive queries.
 
 ``` SQL
 alter table pwalk drop if exists filename_ltree;
 alter table pwalk add filename_ltree ltree;
 update pwalk
-set filename_ltree= text2ltree(regexp_replace(TRIM(BOTH '.' FROM regexp_replace(REPLACE(filename,'/','.'),'[^[:alnum:]_.]','','g')),'(\.){2,}','.','g'))  ;
+set filename_ltree= text2ltree(regexp_replace(TRIM(BOTH '.' FROM regexp_replace(REPLACE(filename,'/','.'),'[^[:alnum:]_.]','','g')),'(\.){2,}','.','g'))  ; 
 CREATE INDEX IF NOT EXISTS pwalk_idx_gist_filename_ltree ON pwalk USING gist (filename_ltree);
 ```
 
